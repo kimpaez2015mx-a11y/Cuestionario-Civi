@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario — Formación Cívica y Ética</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fdf0f8;
+  --surface: #ffffff;
+  --surface2: #fef6fb;
+  --border: rgba(220,120,190,0.18);
+  --accent: #d94faa;
+  --accent2: #a855f7;
+  --accent3: #34d399;
+  --danger: #f05252;
+  --warn: #f97316;
+  --text: #3b1a3a;
+  --text-muted: #b07aad;
+  --radius: 14px;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+  background-image:
+    radial-gradient(ellipse at 10% 15%, rgba(217,79,170,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 88% 80%, rgba(168,85,247,0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(255,182,230,0.06) 0%, transparent 60%);
+}
+
+.card {
+  width: 100%;
+  max-width: 580px;
+  background: var(--surface);
+  border: 1.5px solid rgba(217,79,170,0.2);
+  border-radius: 28px;
+  padding: 2.5rem 2rem 2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 40px rgba(217,79,170,0.12), 0 1px 4px rgba(217,79,170,0.08);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #f9a8d4, #d94faa, #a855f7, #818cf8);
+  border-radius: 28px 28px 0 0;
+}
+
+/* ─── decorative stars ─── */
+.card::after {
+  content: '✦ ✦ ✦';
+  position: absolute;
+  top: 14px; right: 20px;
+  font-size: 9px;
+  color: rgba(217,79,170,0.35);
+  letter-spacing: 5px;
+}
+
+.topic-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 99px;
+  padding: 4px 14px;
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.progress-wrap {
+  width: 100%;
+  height: 8px;
+  background: rgba(217,79,170,0.1);
+  border-radius: 99px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #f9a8d4, #d94faa, #a855f7);
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.25,1,0.5,1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+  gap: 1rem;
+}
+
+.question-counter {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.score-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9333ea;
+  background: rgba(168,85,247,0.1);
+  border: 1px solid rgba(168,85,247,0.25);
+  border-radius: 99px;
+  padding: 5px 14px;
+}
+
+.retry-banner {
+  display: none;
+  background: rgba(249,115,22,0.1);
+  border: 1px solid rgba(249,115,22,0.3);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--warn);
+  margin-bottom: 1.25rem;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.question-section { margin-bottom: 1.75rem; }
+
+.question-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.question-text {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fdf6fb;
+  border: 1.5px solid rgba(217,79,170,0.15);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  transition: border-color 0.2s, background 0.2s, transform 0.12s;
+  width: 100%;
+  text-align: left;
+  font-family: 'Nunito', sans-serif;
+}
+
+.option:hover:not(:disabled) {
+  border-color: rgba(217,79,170,0.5);
+  background: rgba(217,79,170,0.06);
+  transform: translateX(5px);
+}
+
+.option:disabled { cursor: default; transform: none; }
+
+.option.correct {
+  background: rgba(52,211,153,0.1);
+  border-color: rgba(52,211,153,0.6);
+  color: #065f46;
+}
+
+.option.wrong {
+  background: rgba(240,82,82,0.08);
+  border-color: rgba(240,82,82,0.45);
+  color: #9b1c1c;
+}
+
+.option-key {
+  width: 32px; height: 32px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(217,79,170,0.2);
+  background: rgba(217,79,170,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  font-family: 'Space Mono', monospace;
+  flex-shrink: 0;
+  color: #d94faa;
+  transition: all 0.2s;
+}
+
+.option.correct .option-key {
+  border-color: #34d399;
+  color: #065f46;
+  background: rgba(52,211,153,0.15);
+}
+
+.option.wrong .option-key {
+  border-color: #f05252;
+  color: #9b1c1c;
+  background: rgba(240,82,82,0.1);
+}
+
+.icon { font-size: 16px; margin-left: auto; flex-shrink: 0; display: none; }
+.option.correct .icon, .option.wrong .icon { display: block; }
+
+.result {
+  border-radius: var(--radius);
+  padding: 1.1rem 1.4rem;
+  display: none;
+  margin-bottom: 1.25rem;
+  animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.result.success {
+  background: rgba(52,211,153,0.08);
+  border: 1.5px solid rgba(52,211,153,0.4);
+}
+
+.result.error {
+  background: rgba(240,82,82,0.07);
+  border: 1.5px solid rgba(240,82,82,0.3);
+}
+
+.result-title {
+  font-size: 14px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.result.success .result-title { color: #047857; }
+.result.error   .result-title { color: #b91c1c; }
+
+.result-body { font-size: 13px; line-height: 1.55; }
+.result.success .result-body { color: #065f46; }
+.result.error   .result-body { color: #991b1b; }
+
+.next-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #d94faa, #a855f7);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  display: none;
+  transition: opacity 0.2s, transform 0.12s;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 16px rgba(217,79,170,0.3);
+}
+
+.next-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+.footer {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid rgba(217,79,170,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(217,79,170,0.15);
+  transition: background 0.3s, transform 0.2s;
+}
+.dot.active    { background: #d94faa; transform: scale(1.5); }
+.dot.correct-d { background: #34d399; }
+.dot.wrong-d   { background: #f05252; }
+
+/* ─── FINAL ─── */
+.final-screen {
+  display: none;
+  text-align: center;
+  animation: fadeUp 0.4s ease;
+}
+
+.final-emoji { font-size: 64px; margin-bottom: 0.75rem; line-height: 1; }
+
+.final-score {
+  font-family: 'Space Mono', monospace;
+  font-size: 56px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d94faa, #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.final-score-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+
+.final-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.final-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.restart-btn {
+  display: inline-block;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, #d94faa, #a855f7);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.12s;
+  box-shadow: 0 4px 16px rgba(217,79,170,0.3);
+}
+.restart-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* ─── confetti dots ─── */
+.confetti-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.confetti-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="quiz-content">
+    <span class="topic-label" id="topic-label">Formación Cívica</span>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:3.3%"></div>
+    </div>
+
+    <div class="header">
+      <span class="question-counter" id="question-counter">1 / 30</span>
+      <span class="score-pill" id="score-pill">✓ 0 / 0</span>
+    </div>
+
+    <div class="retry-banner" id="retry-banner">🔁 Ronda de repaso — corrigiendo errores</div>
+
+    <div class="question-section">
+      <p class="question-num" id="question-num">Pregunta 1</p>
+      <p class="question-text" id="question-text"></p>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="result" id="result">
+      <p class="result-title" id="result-title"></p>
+      <p class="result-body"  id="result-body"></p>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+
+    <div class="footer" id="dots"></div>
+  </div>
+
+  <div class="final-screen" id="final-screen">
+    <div class="confetti-row" id="confetti-row"></div>
+    <div class="final-emoji" id="final-emoji">🏆</div>
+    <div class="final-score" id="final-score"></div>
+    <div class="final-score-label">respuestas correctas de 30</div>
+    <div class="final-title" id="final-title"></div>
+    <p class="final-sub" id="final-sub"></p>
+    <button class="restart-btn" onclick="restartQuiz()">↺ &nbsp;Intentar de nuevo</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { topic: 'El Respeto', q: '¿Qué es el respeto?', opts: ['Un valor que permite reconocer, aceptar y valorar las cualidades y derechos del otro', 'Una regla que obliga a obedecer a las autoridades', 'Un sentimiento de miedo hacia los demás'], ans: 0, exp: 'El respeto es un valor que permite al ser humano reconocer, aceptar, apreciar y valorar las cualidades y derechos del otro.' },
+  { topic: 'El Respeto', q: '¿A través de qué se comunica el respeto?', opts: ['A través de la empatía', 'A través del miedo', 'A través de la autoridad'], ans: 0, exp: 'El respeto se comunica a través de la empatía, que implica ponernos en el lugar de otras personas.' },
+  { topic: 'El Respeto', q: '¿Qué implica el respeto según la empatía?', opts: ['Ignorar los problemas de los demás', 'Ponernos en el lugar de otras personas y aceptar su punto de vista', 'Imponer nuestra opinión siempre'], ans: 1, exp: 'El respeto implica saber ponernos en el lugar de otras personas y aceptar su punto de vista.' },
+  { topic: 'El Respeto', q: '¿Qué hacen las personas respetuosas en la convivencia social?', opts: ['Generan conflictos constantemente', 'Ayudan a que la convivencia en sociedad sea sana', 'Evitan relacionarse con los demás'], ans: 1, exp: 'Las personas respetuosas ayudan a que la convivencia en sociedades sea sana.' },
+  { topic: 'El Respeto', q: '¿Cuál actitud forma parte del respeto en la vida diaria?', opts: ['Imponer mis ideas a los demás', 'Aceptar opiniones diferentes a las mías', 'Resolver conflictos con violencia'], ans: 1, exp: 'Aceptar opiniones diferentes a las propias es una manifestación del respeto en la vida diaria.' },
+  { topic: 'El Respeto', q: '¿Cómo se deben resolver los conflictos de manera respetuosa?', opts: ['Con violencia verbal', 'Ignorando a la otra persona', 'Hablando sin violencia verbal ni física'], ans: 2, exp: 'Los conflictos se deben resolver hablando sin violencia verbal ni física.' },
+  { topic: 'Hormonas de la Felicidad', q: '¿Cuáles son las cuatro hormonas principales de la felicidad?', opts: ['Insulina, adrenalina, cortisol y glucagón', 'Melatonina, tiroxina, estrógeno y testosterona', 'Dopamina, oxitocina, serotonina y endorfinas'], ans: 2, exp: 'Las cuatro hormonas principales de la felicidad son: dopamina, oxitocina, serotonina y endorfinas.' },
+  { topic: 'Hormonas de la Felicidad', q: '¿Cómo se activan naturalmente las hormonas de la felicidad?', opts: ['Solo con medicamentos', 'Únicamente con ejercicio intenso', 'A través del juego, el afecto, la naturaleza y la alimentación saludable'], ans: 2, exp: 'Se activan naturalmente mediante el juego, el afecto, la naturaleza y la alimentación saludable.' },
+  { topic: 'Hormonas de la Felicidad', q: '¿Cuál de los siguientes activa las hormonas de la felicidad?', opts: ['Los abrazos, el amor y el afecto', 'El estrés y la preocupación', 'Las discusiones y conflictos'], ans: 0, exp: 'Los abrazos y el amor y afecto son factores que activan las hormonas de la felicidad en el cerebro.' },
+  { topic: 'Hormonas de la Felicidad', q: '¿Qué actividad física activa las hormonas de la felicidad?', opts: ['Dormir todo el día', 'Ver televisión', 'El ejercicio físico'], ans: 2, exp: 'El ejercicio físico es uno de los activadores naturales de las hormonas de la felicidad.' },
+  { topic: 'Hormonas de la Felicidad', q: '¿Qué hábito de descanso favorece las hormonas de la felicidad?', opts: ['El descanso adecuado', 'Trasnochar regularmente', 'Dormir solo 3 horas'], ans: 0, exp: 'El descanso adecuado contribuye a la activación de las hormonas de la felicidad.' },
+  { topic: 'La Violencia', q: '¿Qué es la violencia?', opts: ['Un juego entre amigos', 'La acción o comportamiento que causa daño, sufrimiento o amenaza a otros', 'Una forma de expresar emociones positivas'], ans: 1, exp: 'La violencia se refiere a la acción o comportamiento que causa daño, sufrimiento o amenaza a otros individuos, grupos o propiedades.' },
+  { topic: 'La Violencia', q: '¿Qué tipos de violencia se mencionan en los apuntes?', opts: ['Solo violencia física', 'Física, verbal o psicológica', 'Económica y cultural únicamente'], ans: 1, exp: 'La violencia puede ser física, verbal o psicológica.' },
+  { topic: 'La Violencia', q: '¿En qué contextos puede manifestarse la violencia?', opts: ['Solo en la familia', 'En contextos interpersonal, social o político', 'Únicamente en la escuela'], ans: 1, exp: 'La violencia puede manifestarse en diversos contextos como el interpersonal, social o político.' },
+  { topic: 'La Violencia', q: '¿Cuáles son factores que pueden originar la violencia?', opts: ['La felicidad y el bienestar', 'La desigualdad, los conflictos y la tensión', 'El respeto y la empatía'], ans: 1, exp: 'La violencia puede surgir debido a factores como la desigualdad, los conflictos y la tensión.' },
+  { topic: 'La Violencia', q: '¿Cuál es una posible causa de que alguien ejerza violencia según los apuntes?', opts: ['Tener demasiados amigos', 'Comer demasiado', 'Que en su casa les peguen o les hagan todo lo que quieran'], ans: 2, exp: 'Una posible causa es que en su casa les peguen o les permitan hacer todo lo que quieran.' },
+  { topic: 'Desarrollo Sustentable', q: '¿Qué busca el desarrollo sustentable?', opts: ['Explotar todos los recursos naturales ahora', 'Crecer económicamente sin importar el medio ambiente', 'Satisfacer las necesidades presentes sin comprometer a las futuras generaciones'], ans: 2, exp: 'El desarrollo sustentable busca satisfacer las necesidades presentes sin comprometer la capacidad de las futuras generaciones.' },
+  { topic: 'Desarrollo Sustentable', q: '¿Qué aspectos equilibra el desarrollo sustentable?', opts: ['Solo aspectos económicos', 'Solo aspectos políticos y culturales', 'Aspectos económicos, sociales y ambientales'], ans: 2, exp: 'El desarrollo sustentable busca equilibrar aspectos económicos, sociales y ambientales.' },
+  { topic: 'Desarrollo Sustentable', q: '¿Qué implica el desarrollo sustentable respecto a los recursos?', opts: ['La gestión responsable de los recursos naturales', 'Su explotación total sin restricciones', 'Ignorar su existencia'], ans: 0, exp: 'El desarrollo sustentable implica la gestión responsable de los recursos naturales.' },
+  { topic: 'Desarrollo Sustentable', q: '¿Qué tríada equilibra el desarrollo sustentable?', opts: ['Guerra, pobreza y destrucción', 'Crecimiento económico, equidad social y preservación del medio ambiente', 'Tecnología, industria y consumo sin límites'], ans: 1, exp: 'El desarrollo sustentable aboga por un equilibrio entre crecimiento económico, equidad social y preservación del medio ambiente.' },
+  { topic: 'Desarrollo Sustentable', q: '¿A quién beneficia el futuro sustentable?', opts: ['Solo a los países ricos', 'A la humanidad en su conjunto', 'Solo a las grandes empresas'], ans: 1, exp: 'El objetivo es garantizar un futuro sustentable para la humanidad.' },
+  { topic: 'Convivencia, Leyes y Normas', q: '¿Qué requiere la sana convivencia?', opts: ['Fomentar la empatía, el respeto y la resolución de conflictos', 'Ignorar las diferencias entre personas', 'Imponer una sola opinión'], ans: 0, exp: 'La sana convivencia requiere fomentar la empatía, el respeto por las diferencias y la resolución de conflictos.' },
+  { topic: 'Convivencia, Leyes y Normas', q: '¿Qué tipo de diálogo es clave para la convivencia?', opts: ['Diálogo agresivo', 'Diálogo pasivo', 'Diálogo asertivo'], ans: 2, exp: 'Las acciones clave incluyen establecer canales de diálogo asertivo para mejorar la convivencia.' },
+  { topic: 'Convivencia, Leyes y Normas', q: '¿Qué son las leyes?', opts: ['Normas que regulan el comportamiento humano para regular la convivencia', 'Consejos opcionales que se pueden ignorar', 'Solo reglas deportivas'], ans: 0, exp: 'Las leyes tienen que ver con el comportamiento humano para regular la convivencia.' },
+  { topic: 'Convivencia, Leyes y Normas', q: '¿Qué pasa si no se cumple una ley?', opts: ['No pasa nada', 'Se recibe un premio', 'Hay una consecuencia o sanción'], ans: 2, exp: 'Lo establece la autoridad y en caso de no cumplirse hay una consecuencia o sanción.' },
+  { topic: 'Convivencia, Leyes y Normas', q: '¿Para qué sirven las normas?', opts: ['Para decorar los espacios públicos', 'Para regular el comportamiento de los individuos en la sociedad en ciertos espacios y momentos', 'Para castigar sin razón'], ans: 1, exp: 'Las normas regulan el comportamiento de los individuos en la sociedad en ciertos espacios y momentos.' },
+  { topic: 'Reglas y Medio Ambiente', q: '¿Qué son las reglas?', opts: ['Un conjunto de principios o normas que nos dicen cómo debemos comportarnos', 'Sugerencias que podemos ignorar', 'Solo aplican en los deportes'], ans: 0, exp: 'Las reglas son un conjunto de principios o normas por los que se rige la vida, nos dicen cómo debemos comportarnos.' },
+  { topic: 'Reglas y Medio Ambiente', q: '¿Cuándo se celebra el Día Mundial del Medio Ambiente?', opts: ['El 5 de junio', 'El 1 de enero', 'El 22 de abril'], ans: 0, exp: 'El Día Mundial del Medio Ambiente se celebra el 5 de junio.' },
+  { topic: 'Reglas y Medio Ambiente', q: '¿Qué organización impulsa el Día Mundial del Medio Ambiente?', opts: ['La Cruz Roja', 'La OTAN', 'La ONU (Organización de las Naciones Unidas)'], ans: 2, exp: 'El Día Mundial del Medio Ambiente es impulsado por la ONU.' },
+  { topic: 'Reglas y Medio Ambiente', q: '¿Cuál es el lema del Día Mundial del Medio Ambiente 2026?', opts: ['¡Por el clima ya!', 'Cuidemos los mares', 'Planeta verde'], ans: 0, exp: 'El lema central para 2026 es ¡Por el clima ya!, enfocándose en la acción climática y restauración de ecosistemas.' },
+];
+
+const KEYS = ['A', 'B', 'C'];
+
+const TOPIC_STYLES = {
+  'El Respeto':                  { bg: 'rgba(217,79,170,0.1)', border: 'rgba(217,79,170,0.35)', color: '#9d1f6e' },
+  'Hormonas de la Felicidad':    { bg: 'rgba(168,85,247,0.1)', border: 'rgba(168,85,247,0.35)', color: '#6b21a8' },
+  'La Violencia':                { bg: 'rgba(249,115,22,0.1)', border: 'rgba(249,115,22,0.35)', color: '#9a3412' },
+  'Desarrollo Sustentable':      { bg: 'rgba(52,211,153,0.1)', border: 'rgba(52,211,153,0.4)',  color: '#065f46' },
+  'Convivencia, Leyes y Normas': { bg: 'rgba(59,130,246,0.1)', border: 'rgba(59,130,246,0.35)', color: '#1e40af' },
+  'Reglas y Medio Ambiente':     { bg: 'rgba(249,168,212,0.25)', border: 'rgba(217,79,170,0.4)', color: '#9d1f6e' },
+};
+
+let queue = [], position = 0, score = 0, answered = false;
+let wrongIndices = [], isRetryRound = false, dotResults = [];
+
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playCorrect() {
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((freq, i) => {
+    const osc = actx.createOscillator(), gain = actx.createGain();
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, actx.currentTime + i * 0.1);
+    gain.gain.setValueAtTime(0, actx.currentTime + i * 0.1);
+    gain.gain.linearRampToValueAtTime(0.18, actx.currentTime + i * 0.1 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.1 + 0.35);
+    osc.start(actx.currentTime + i * 0.1);
+    osc.stop(actx.currentTime + i * 0.1 + 0.35);
+  });
+}
+
+function playWrong() {
+  const osc = actx.createOscillator(), gain = actx.createGain(), dist = actx.createWaveShaper();
+  const curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = (i*2)/256-1; curve[i] = (Math.PI+400)*x/(Math.PI+400*Math.abs(x)); }
+  dist.curve = curve;
+  osc.connect(dist); dist.connect(gain); gain.connect(actx.destination);
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(200, actx.currentTime);
+  osc.frequency.linearRampToValueAtTime(80, actx.currentTime + 0.45);
+  gain.gain.setValueAtTime(0.22, actx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.5);
+  osc.start(actx.currentTime); osc.stop(actx.currentTime + 0.5);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+function startQuiz() {
+  queue = QUESTIONS.map((_,i)=>i);
+  position = 0; score = 0; answered = false;
+  wrongIndices = []; isRetryRound = false;
+  dotResults = new Array(30).fill(null);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const qIdx = queue[position];
+  const Q = QUESTIONS[qIdx];
+
+  const tl = document.getElementById('topic-label');
+  const st = TOPIC_STYLES[Q.topic] || TOPIC_STYLES['El Respeto'];
+  tl.textContent = Q.topic;
+  tl.style.background = st.bg;
+  tl.style.border = `1px solid ${st.border}`;
+  tl.style.color = st.color;
+
+  document.getElementById('progress-bar').style.width = ((position+1)/queue.length*100)+'%';
+  document.getElementById('question-counter').textContent = `${position+1} / ${queue.length}`;
+  document.getElementById('question-num').textContent = isRetryRound ? `Repaso — pregunta ${position+1}` : `Pregunta ${position+1}`;
+  document.getElementById('retry-banner').style.display = isRetryRound ? 'block' : 'none';
+  document.getElementById('question-text').textContent = Q.q;
+
+  const optEl = document.getElementById('options');
+  optEl.innerHTML = '';
+  Q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-key">${KEYS[i]}</span>${opt}<span class="icon"></span>`;
+    btn.addEventListener('click', () => checkAnswer(btn, i));
+    optEl.appendChild(btn);
+  });
+
+  const res = document.getElementById('result');
+  res.style.display = 'none'; res.className = 'result';
+  document.getElementById('next-btn').style.display = 'none';
+  updateScorePill(); renderDots();
+}
+
+function checkAnswer(btn, sel) {
+  if (answered) return;
+  answered = true;
+  if (actx.state === 'suspended') actx.resume();
+
+  const qIdx = queue[position];
+  const Q = QUESTIONS[qIdx];
+  const buttons = document.querySelectorAll('.option');
+  buttons.forEach(b => b.disabled = true);
+
+  const res = document.getElementById('result');
+  const nextBtn = document.getElementById('next-btn');
+
+  if (sel === Q.ans) {
+    playCorrect();
+    btn.classList.add('correct');
+    btn.querySelector('.icon').textContent = '✓';
+    res.className = 'result success';
+    document.getElementById('result-title').textContent = '¡Correcto! ✨';
+    document.getElementById('result-body').textContent = Q.exp;
+    score++;
+    dotResults[qIdx] = 'correct';
+    wrongIndices = wrongIndices.filter(i => i !== qIdx);
+  } else {
+    playWrong();
+    btn.classList.add('wrong');
+    btn.querySelector('.icon').textContent = '✕';
+    buttons.forEach((b, i) => {
+      if (i === Q.ans) {
+        b.classList.add('correct');
+        b.querySelector('.icon').textContent = '✓';
+        b.querySelector('.icon').style.display = 'block';
+      }
+    });
+    res.className = 'result error';
+    document.getElementById('result-title').textContent = 'Respuesta incorrecta ✕';
+    document.getElementById('result-body').textContent = `La respuesta correcta es: "${Q.opts[Q.ans]}". ${Q.exp}`;
+    dotResults[qIdx] = 'wrong';
+    if (!wrongIndices.includes(qIdx)) wrongIndices.push(qIdx);
+  }
+
+  res.style.display = 'block';
+  const isLast = position >= queue.length - 1;
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = isLast ? 'Ver resultados →' : 'Siguiente →';
+  updateScorePill(); renderDots();
+}
+
+function nextQuestion() {
+  position++;
+  if (position < queue.length) { renderQuestion(); }
+  else if (wrongIndices.length > 0) { startRetryRound(); }
+  else { showFinal(); }
+}
+
+function startRetryRound() {
+  queue = shuffle([...wrongIndices]);
+  position = 0; isRetryRound = true;
+  renderQuestion();
+}
+
+function renderDots() {
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot';
+    if (!isRetryRound && i === position) d.classList.add('active');
+    else if (dotResults[i] === 'correct') d.classList.add('correct-d');
+    else if (dotResults[i] === 'wrong')   d.classList.add('wrong-d');
+    dotsEl.appendChild(d);
+  }
+}
+
+function updateScorePill() {
+  const c = dotResults.filter(r=>r==='correct').length;
+  const t = dotResults.filter(r=>r!==null).length;
+  document.getElementById('score-pill').textContent = `✓ ${c} / ${t}`;
+}
+
+function showFinal() {
+  document.getElementById('quiz-content').style.display = 'none';
+  document.getElementById('final-screen').style.display = 'block';
+  const correct = dotResults.filter(r=>r==='correct').length;
+  document.getElementById('final-score').textContent = `${correct}/30`;
+
+  const colors = ['#f9a8d4','#d94faa','#a855f7','#818cf8','#34d399','#fbbf24'];
+  const row = document.getElementById('confetti-row');
+  row.innerHTML = '';
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('div');
+    d.className = 'confetti-dot';
+    d.style.background = colors[i % colors.length];
+    d.style.borderRadius = i % 3 === 0 ? '2px' : '50%';
+    d.style.width = d.style.height = (6 + (i%3)*2)+'px';
+    row.appendChild(d);
+  }
+
+  let emoji, title, sub;
+  if (correct === 30) { emoji='🏆'; title='¡Perfecto, 100%!'; sub='¡Dominas todos los temas! Eres increíble, sigue así.'; }
+  else if (correct >= 24) { emoji='🎉'; title='¡Muy bien!'; sub=`Lograste ${correct} de 30. ¡Casi lo tienes todo! ¡Sigue así!`; }
+  else if (correct >= 18) { emoji='💪'; title='¡Buen intento!'; sub=`Obtuviste ${correct} de 30. Con un poco más de repaso lo lograrás.`; }
+  else { emoji='📚'; title='¡Sigue practicando!'; sub=`Obtuviste ${correct} de 30. Repasa los temas y vuelve a intentarlo.`; }
+
+  document.getElementById('final-emoji').textContent = emoji;
+  document.getElementById('final-title').textContent = title;
+  document.getElementById('final-sub').textContent = sub;
+}
+
+function restartQuiz() {
+  document.getElementById('final-screen').style.display = 'none';
+  document.getElementById('quiz-content').style.display = 'block';
+  startQuiz();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
